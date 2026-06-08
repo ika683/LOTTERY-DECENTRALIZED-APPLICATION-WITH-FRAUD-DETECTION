@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Result{% endblock %}
+
+{% block content %}
+
+<style>
+    body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        min-height: 100vh;
+    }
+    
+    .card {
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+    
+    .card h2 {
+        color: #667eea !important;
+    }
+    
+    .form-group label {
+        color: #333;
+        font-weight: 500;
+    }
+    
+    .form-group input {
+        background: white !important;
+        border: 1px solid #e0e0e0 !important;
+        color: #333 !important;
+        transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus {
+        border-color: #667eea !important;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        border: none !important;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px 0 rgba(102, 126, 234, 0.4);
+    }
+</style>
+<div class="card">
+    <h2 class="text-center" style="color: #667eea; margin-bottom: 1.5rem;">🔮 Prediction Result</h2>
+    
+    <div style="background: {% if result_class == 'fraud' %}#f8d7da{% else %}#d4edda{% endif %}; 
+                padding: 2rem; border-radius: 8px; margin-bottom: 2rem; text-align: center;">
+        <div style="font-size: 4rem; margin-bottom: 1rem;">{{ icon }}</div>
+        <h1 style="color: {% if result_class == 'fraud' %}#721c24{% else %}#155724{% endif %}; 
+                   font-size: 2.5rem; margin-bottom: 0.5rem;">
+            {{ result_text }}
+        </h1>
+        <p style="font-size: 1.2rem;">Confidence: {{ "%.2f"|format(confidence) }}%</p>
+    </div>
+    
+    <div class="grid-2">
+        <div>
+            <h3 style="color: #667eea; margin-bottom: 1rem;">Transaction Details</h3>
+            <table style="width: 100%;">
+                <tr>
+                    <td><strong>Amount:</strong></td>
+                    <td>${{ "%.2f"|format(amount) }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Age:</strong></td>
+                    <td>{{ age }}</td>
+                </tr>
+                <tr>
+                    <td><strong>Hour:</strong></td>
+                    <td>{{ hour }}:00</td>
+                </tr>
+                <tr>
+                    <td><strong>Timestamp:</strong></td>
+                    <td>{{ timestamp }}</td>
+                </tr>
+            </table>
+        </div>
+        
+        <div>
+            <h3 style="color: #667eea; margin-bottom: 1rem;">Blockchain Data</h3>
+            <table style="width: 100%;">
+                <tr>
+                    <td><strong>Hash Key:</strong></td>
+                    <td style="word-break: break-all;">{{ prediction_hash[:20] }}...</td>
+                </tr>
+                <tr>
+                    <td><strong>Status:</strong></td>
+                    <td>{{ blockchain_status | safe }}</td>
+                </tr>
+                {% if blockchain_tx %}
+                <tr>
+                    <td><strong>TX Hash:</strong></td>
+                    <td style="word-break: break-all;">{{ blockchain_tx[:20] }}...</td>
+                </tr>
+                <tr>
+                    <td><strong>Block:</strong></td>
+                    <td>{{ blockchain_block }}</td>
+                </tr>
+                {% endif %}
+            </table>
+        </div>
+    </div>
+    
+    <div style="background: #f5f5f5; padding: 1rem; border-radius: 8px; margin-top: 2rem;">
+        <h3 style="color: #667eea; margin-bottom: 1rem;">📊 Blockchain Statistics</h3>
+        <div class="grid-2">
+            <div>
+                <p><strong>Total Predictions:</strong> {{ total_predictions }}</p>
+                <p><strong>Total Fraud:</strong> {{ total_fraud }}</p>
+            </div>
+            <div>
+                <p><strong>Total Genuine:</strong> {{ total_genuine }}</p>
+                <p><strong>Fraud Rate:</strong> 
+                    {% if total_predictions > 0 %}
+                        {{ "%.1f"|format((total_fraud / total_predictions * 100)) }}%
+                    {% else %}0%{% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center mt-4">
+        <a href="{{ url_for('prediction') }}" class="btn btn-primary">New Prediction</a>
+        <a href="{{ url_for('blockchain_data') }}" class="btn btn-secondary">View All Blockchain Data</a>
+        <a href="{{ url_for('data_explore') }}" class="btn btn-secondary">Dashboard</a>
+    </div>
+</div>
+{% endblock %}

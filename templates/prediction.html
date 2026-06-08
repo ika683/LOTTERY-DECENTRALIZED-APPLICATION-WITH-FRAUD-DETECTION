@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Fraud Prediction{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        min-height: 100vh;
+    }
+    
+    .card {
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+    
+    .card h2 {
+        color: #667eea !important;
+    }
+    
+    .form-group label {
+        color: #333;
+        font-weight: 500;
+    }
+    
+    .form-group input {
+        background: white !important;
+        border: 1px solid #e0e0e0 !important;
+        color: #333 !important;
+        transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus {
+        border-color: #667eea !important;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        border: none !important;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px 0 rgba(102, 126, 234, 0.4);
+    }
+</style>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <h2 class="text-center" style="color: #667eea; margin-bottom: 1.5rem;">🤖 Fraud Detection Prediction</h2>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="amount">Transaction Amount ($)</label>
+            <input type="number" id="amount" name="amount" step="0.01" min="0" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="age">Customer Age</label>
+            <input type="number" id="age" name="age" min="18" max="100" required>
+        </div>
+        
+        <div class="form-group">
+            <label for="hour">Transaction Hour (0-23)</label>
+            <input type="number" id="hour" name="hour" min="0" max="23" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Predict & Store on Blockchain</button>
+    </form>
+</div>
+{% endblock %}

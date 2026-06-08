@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Blockchain Data{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 class="text-center" style="color: #667eea; margin-bottom: 1.5rem;">🔗 Blockchain Storage (Ganache)</h2>
+    
+    <div style="background: #f5f5f5; padding: 1rem; border-radius: 8px; margin-bottom: 2rem;">
+        <h3 style="color: #667eea; margin-bottom: 1rem;">📊 Statistics</h3>
+        <div class="grid-2">
+            <div>
+                <p><strong>Total Predictions:</strong> {{ total_predictions }}</p>
+                <p><strong>Total Fraud:</strong> {{ total_fraud }}</p>
+                <p><strong>Total Genuine:</strong> {{ total_genuine }}</p>
+            </div>
+            <div>
+                <p><strong>Last Prediction:</strong> {{ last_timestamp }}</p>
+                <p><strong>Avg Confidence:</strong> {{ avg_confidence }}%</p>
+                <p><strong>Fraud Rate:</strong> 
+                    {% if total_predictions > 0 %}
+                        {{ "%.1f"|format((total_fraud / total_predictions * 100)) }}%
+                    {% else %}0%{% endif %}
+                </p>
+            </div>
+        </div>
+    </div>
+    
+    <h3 style="color: #667eea; margin-bottom: 1rem;">Recent Predictions</h3>
+    
+    {% if predictions %}
+    <div style="overflow-x: auto;">
+        <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr style="background: #667eea; color: white;">
+                    <th style="padding: 0.75rem;">Index</th>
+                    <th style="padding: 0.75rem;">Amount</th>
+                    <th style="padding: 0.75rem;">Age</th>
+                    <th style="padding: 0.75rem;">Hour</th>
+                    <th style="padding: 0.75rem;">Result</th>
+                    <th style="padding: 0.75rem;">Confidence</th>
+                    <th style="padding: 0.75rem;">Timestamp</th>
+                    <th style="padding: 0.75rem;">Hash</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pred in predictions %}
+                <tr style="border-bottom: 1px solid #e0e0e0;">
+                    <td style="padding: 0.75rem; text-align: center;">{{ pred.index }}</td>
+                    <td style="padding: 0.75rem;">${{ pred.amount }}</td>
+                    <td style="padding: 0.75rem; text-align: center;">{{ pred.age }}</td>
+                    <td style="padding: 0.75rem; text-align: center;">{{ pred.hour }}:00</td>
+                    <td style="padding: 0.75rem; text-align: center;">
+                        <span style="background: {% if pred.is_fraud %}#f8d7da{% else %}#d4edda{% endif %}; 
+                                   color: {% if pred.is_fraud %}#721c24{% else %}#155724{% endif %};
+                                   padding: 0.25rem 0.5rem; border-radius: 3px;">
+                            {{ pred.result_type }}
+                        </span>
+                    </td>
+                    <td style="padding: 0.75rem; text-align: center;">{{ pred.confidence }}%</td>
+                    <td style="padding: 0.75rem;">{{ pred.timestamp }}</td>
+                    <td style="padding: 0.75rem; font-family: monospace; font-size: 0.8rem;">{{ pred.hash }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="text-center" style="color: #666;">No predictions stored on blockchain yet.</p>
+    {% endif %}
+    
+    <div class="text-center mt-4">
+        <a href="{{ url_for('data_explore') }}" class="btn btn-primary">Back to Dashboard</a>
+    </div>
+</div>
+{% endblock %}

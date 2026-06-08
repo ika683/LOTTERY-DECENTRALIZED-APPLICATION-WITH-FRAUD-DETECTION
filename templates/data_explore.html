@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Fraud Monitoring {% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+        min-height: 100vh;
+    }
+    
+    .card {
+        background: rgba(255, 255, 255, 0.95) !important;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+    }
+    
+    .card h2 {
+        color: #667eea !important;
+    }
+    
+    .form-group label {
+        color: #333;
+        font-weight: 500;
+    }
+    
+    .form-group input {
+        background: white !important;
+        border: 1px solid #e0e0e0 !important;
+        color: #333 !important;
+        transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus {
+        border-color: #667eea !important;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        outline: none;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+        border: none !important;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px 0 rgba(102, 126, 234, 0.4);
+    }
+</style>
+<h1 class="text-center" style="color: white; margin-bottom: 2rem;">Welcome, {{ username }}!</h1>
+
+<div class="grid-2">
+    <div class="card text-center">
+        <div style="font-size: 4rem; margin-bottom: 1rem;">💼</div>
+        <h2 style="color: #667eea; margin-bottom: 1rem;">Wallet Behavior</h2>
+        <p style="color: #666; margin-bottom: 2rem;">Analyze wallet patterns and detect unusual behavior</p>
+        <a href="{{ url_for('wallet_behavior') }}" class="btn btn-primary">Analyze Wallet</a>
+    </div>
+    
+    <div class="card text-center">
+        <div style="font-size: 4rem; margin-bottom: 1rem;">🤖</div>
+        <h2 style="color: #764ba2; margin-bottom: 1rem;">Fraud Prediction</h2>
+        <p style="color: #666; margin-bottom: 2rem;">Predict fraudulent transactions with ML + Blockchain</p>
+        <a href="{{ url_for('prediction') }}" class="btn btn-secondary">Make Prediction</a>
+    </div>
+</div>
+
+<div class="card text-center mt-4">
+    <h3 style="color: #667eea; margin-bottom: 1rem;">📊 Blockchain Statistics</h3>
+    <p>View all predictions stored on Ganache blockchain</p>
+    <a href="{{ url_for('blockchain_data') }}" class="btn btn-primary" style="margin-top: 1rem;">View Blockchain Data</a>
+</div>
+{% endblock %}

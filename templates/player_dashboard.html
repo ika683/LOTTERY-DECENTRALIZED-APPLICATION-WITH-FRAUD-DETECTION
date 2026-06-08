@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Player Dashboard - Lottery Game</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .navbar { background: rgba(0,0,0,0.3); backdrop-filter: blur(10px); color: white; padding: 1rem; display: flex; justify-content: space-between; align-items: center; }
+        .navbar h1 { font-size: 1.5rem; }
+        .nav-links a { color: white; text-decoration: none; margin-left: 20px; padding: 5px 10px; border-radius: 5px; transition: background 0.3s; }
+        .nav-links a:hover { background: rgba(255,255,255,0.2); }
+        .container { max-width: 1200px; margin: 20px auto; padding: 20px; }
+        .welcome-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin-bottom: 30px; text-align: center; }
+        .game-area { background: white; border-radius: 20px; padding: 30px; margin-bottom: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .wheel-container { text-align: center; margin: 30px 0; }
+        canvas { max-width: 400px; margin: 0 auto; border-radius: 50%; box-shadow: 0 10px 30px rgba(0,0,0,0.2); cursor: pointer; }
+        .spin-button { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 15px 40px; font-size: 18px; font-weight: bold; border-radius: 50px; cursor: pointer; margin-top: 20px; transition: transform 0.2s; }
+        .spin-button:hover:not(:disabled) { transform: translateY(-2px); }
+        .spin-button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .lottery-number { font-size: 48px; font-weight: bold; text-align: center; margin: 20px 0; padding: 20px; background: #f0f0f0; border-radius: 10px; font-family: monospace; }
+        .winner { background-color: #d4edda; border: 2px solid #28a745; color: #155724; padding: 20px; border-radius: 10px; text-align: center; }
+        .genuine { background-color: #cce5ff; border: 2px solid #004085; color: #004085; padding: 20px; border-radius: 10px; text-align: center; }
+        .fraudulent { background-color: #f8d7da; border: 2px solid #dc3545; color: #721c24; padding: 20px; border-radius: 10px; text-align: center; }
+        .waiting { background-color: #fff3cd; border: 2px solid #ffc107; color: #856404; padding: 20px; border-radius: 10px; text-align: center; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); text-align: center; }
+        .stat-card h3 { color: #666; font-size: 14px; margin-bottom: 10px; }
+        .stat-card .value { font-size: 32px; font-weight: bold; color: #333; }
+        .section { background: white; padding: 20px; border-radius: 10px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .section h2 { margin-bottom: 20px; color: #333; }
+        .btn { display: inline-block; padding: 10px 20px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; border-radius: 5px; margin-top: 10px; border: none; cursor: pointer; font-size: 14px; margin-right: 10px; }
+        .btn-secondary { background: #6c757d; }
+        .btn-success { background: #28a745; }
+        .players-list { background: #f8f9fa; padding: 15px; border-radius: 10px; margin: 20px 0; }
+        .player-item { padding: 10px; margin: 5px 0; background: white; border-radius: 5px; display: flex; justify-content: space-between; align-items: center; }
+        .active-player { display: inline-block; background: #4caf50; color: white; padding: 5px 10px; margin: 5px; border-radius: 20px; font-size: 14px; }
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
+        .modal-content { background-color: white; margin: 15% auto; padding: 30px; border-radius: 10px; width: 80%; max-width: 500px; text-align: center; }
+        .close { float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(2160deg); } }
+        .spinning { animation: spin 3s cubic-bezier(0.4, 0.1, 0.2, 1); }
+        .participant-number { font-family: monospace; font-size: 18px; font-weight: bold; color: #667eea; }
+        .verification-box { background: #f8f9fa; padding: 20px; border-radius: 10px; margin-top: 20px; text-align: center; border: 2px solid #667eea; }
+        .verification-input { padding: 10px; font-size: 18px; width: 200px; text-align: center; border: 2px solid #ddd; border-radius: 5px; margin: 10px; font-family: monospace; }
+        .result-badge { font-size: 24px; font-weight: bold; margin: 10px 0; }
+        .winner-number { font-size: 32px; font-weight: bold; color: #28a745; margin: 10px 0; }
+        .alert-box { padding: 10px; margin: 10px 0; border-radius: 5px; }
+        .alert-info { background-color: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>🎰 Lottery Game - Player Dashboard</h1>
+        <div class="nav-links">
+            <a href="{{ url_for('player_dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('wallet_behavior') }}">Wallet Analysis</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="welcome-card">
+            <h2>Welcome, {{ username }}!</h2>
+            <p>Spin the wheel and try your luck!</p>
+        </div>
+        
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>Active Players</h3>
+                <div class="value">{{ active_players_count }}/3</div>
+            </div>
+            <div class="stat-card">
+                <h3>Game Status</h3>
+                <div class="value">
+                    {% if game_data %}
+                        {% if game_data.winner_declared %}
+                            COMPLETED
+                        {% else %}
+                            {{ game_data.status | upper }}
+                        {% endif %}
+                    {% else %}
+                        WAITING
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="active-players-info" style="background: white; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+            <h3>🎮 Online Players:</h3>
+            <div>
+                {% for player in active_players %}
+                    <span class="active-player">{{ player.username }}</span>
+                {% endfor %}
+            </div>
+            {% if active_players_count < 3 %}
+                <p style="margin-top: 10px; color: #ff9800;">⏳ Need {{ 3 - active_players_count }} more player(s) to start the game...</p>
+            {% endif %}
+        </div>
+        
+        {% if game_data %}
+        <div class="game-area">
+            <h2 style="text-align: center;">🎲 Game: {{ game_data.game_id }}</h2>
+            <p style="text-align: center; color: #666;">Prize Amount: ${{ "%.2f"|format(game_data.prize_amount) }}</p>
+            
+            {% if game_data.winner_declared %}
+                <!-- Winner Declared Section -->
+                <div class="winner">
+                    <h2>🏆 GAME COMPLETED 🏆</h2>
+                    <div class="winner-number">🎯 Winning Number: {{ game_data.winning_number }}</div>
+                    {% if game_data.has_spun %}
+                        <p>Your Number: <strong>{{ game_data.lottery_number }}</strong></p>
+                        {% if game_data.is_winner %}
+                            <p style="color: #28a745; font-size: 24px;">🎉 CONGRATULATIONS! YOU ARE THE WINNER! 🎉</p>
+                        {% else %}
+                            <p style="color: #dc3545;">Better luck next time!</p>
+                        {% endif %}
+                    {% endif %}
+                </div>
+                
+                <!-- Verification Box for checking number authenticity -->
+                <div class="verification-box">
+                    <h3>🔍 Verify Your Lottery Number</h3>
+                    <p>Enter your lottery number to check if it's genuine:</p>
+                    <input type="text" id="verifyNumber" class="verification-input" placeholder="Enter 6-digit number" maxlength="6">
+                    <button class="btn btn-success" onclick="verifyNumber()">Verify Number</button>
+                    <div id="verificationResult" style="margin-top: 15px;"></div>
+                </div>
+            {% else %}
+                <!-- Game in Progress -->
+                {% if not game_data.has_spun %}
+                    {% if active_players_count >= 3 %}
+                        <div class="wheel-container">
+                            <canvas id="wheelCanvas" width="400" height="400"></canvas>
+                            <br>
+                            <button class="spin-button" id="spinBtn" onclick="spinWheel()">🎡 SPIN THE WHEEL 🎡</button>
+                        </div>
+                        <div id="resultArea" style="display: none;">
+                            <div class="lottery-number" id="lotteryNumber"></div>
+                            <div id="resultCard"></div>
+                        </div>
+                    {% else %}
+                        <div class="waiting">
+                            <h3>⏳ Waiting for more players...</h3>
+                            <p>Need {{ 3 - active_players_count }} more player(s) to start the game.</p>
+                        </div>
+                    {% endif %}
+                {% else %}
+                    <div class="lottery-number">
+                        🎲 Your Lottery Number: <strong style="color: #667eea; font-size: 60px;">{{ game_data.lottery_number }}</strong>
+                    </div>
+                    <div class="waiting">
+                        <p>✅ You have spun the wheel!</p>
+                        <p>Your number: <strong>{{ game_data.lottery_number }}</strong></p>
+                        <p>Waiting for admin to declare the winner...</p>
+                        <button class="btn" onclick="checkGameStatus()">🔄 Check Status</button>
+                    </div>
+                {% endif %}
+            {% endif %}
+            
+            <!-- Display all participants' numbers -->
+            {% if all_participants %}
+            <div class="players-list">
+                <h3>📋 All Players' Numbers:</h3>
+                {% for participant in all_participants %}
+                    <div class="player-item">
+                        <span>👤 {{ participant.username }}</span>
+                        <span class="participant-number">🎲 {{ participant.lottery_number or 'Not spun yet' }}</span>
+                    </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+            
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn" onclick="checkGameStatus()">🔄 Check Game Status</button>
+                {% if not game_data.winner_declared and game_data.has_spun %}
+                    <button class="btn btn-secondary" onclick="location.reload()">Refresh</button>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="game-area">
+            <div class="waiting">
+                <h3>⏳ Waiting for Game to Start...</h3>
+                <p>We need at least 3 players to start a game. Currently: {{ active_players_count }}/3 players online</p>
+                <div class="players-list">
+                    <h4>Active Players:</h4>
+                    {% for player in active_players %}
+                        <div class="player-item">
+                            <span>{{ player.username }}</span>
+                            <span>✅ Online</span>
+                        </div>
+                    {% endfor %}
+                </div>
+                <p style="margin-top: 20px;">Stay logged in! The game will start automatically when 3 players are online.</p>
+                <button class="btn" onclick="location.reload()">Refresh</button>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div id="resultModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div id="modalResult"></div>
+        </div>
+    </div>
+    
+    <script>
+        let currentGameId = "{{ game_data.game_id if game_data else '' }}";
+        let currentLotteryNumber = "{{ game_data.lottery_number if game_data and game_data.lottery_number else '' }}";
+        let wheelCanvas = document.getElementById('wheelCanvas');
+        let ctx = wheelCanvas ? wheelCanvas.getContext('2d') : null;
+        
+        const segments = [
+            { number: '123456', color: '#FF6B6B' },
+            { number: '234567', color: '#4ECDC4' },
+            { number: '345678', color: '#45B7D1' },
+            { number: '456789', color: '#96CEB4' },
+            { number: '567890', color: '#FFEAA7' },
+            { number: '678901', color: '#DDA0DD' },
+            { number: '789012', color: '#98D8C8' },
+            { number: '890123', color: '#F7D794' }
+        ];
+        
+        function drawWheel() {
+            if (!ctx) return;
+            const angleStep = (Math.PI * 2) / segments.length;
+            const radius = 200;
+            const centerX = 200;
+            const centerY = 200;
+            
+            for (let i = 0; i < segments.length; i++) {
+                const startAngle = i * angleStep;
+                const endAngle = (i + 1) * angleStep;
+                
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.arc(centerX, centerY, radius, startAngle, endAngle);
+                ctx.fillStyle = segments[i].color;
+                ctx.fill();
+                ctx.stroke();
+                
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(startAngle + angleStep / 2);
+                ctx.textAlign = "center";
+                ctx.fillStyle = "#333";
+                ctx.font = "bold 16px Arial";
+                ctx.fillText(segments[i].number, 140, 10);
+                ctx.restore();
+            }
+            
+            ctx.beginPath();
+            ctx.arc(centerX, centerY, 30, 0, Math.PI * 2);
+            ctx.fillStyle = "#fff";
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#333";
+            ctx.font = "bold 20px Arial";
+            ctx.fillText("SPIN", centerX - 20, centerY + 8);
+        }
+        
+        function spinWheel() {
+            if (!currentGameId) {
+                alert('No active game found!');
+                return;
+            }
+            
+            const spinBtn = document.getElementById('spinBtn');
+            spinBtn.disabled = true;
+            spinBtn.textContent = 'Spinning...';
+            
+            let spins = 10;
+            let currentRotation = 0;
+            const spinInterval = setInterval(() => {
+                if (spins <= 0) {
+                    clearInterval(spinInterval);
+                    const randomIndex = Math.floor(Math.random() * segments.length);
+                    const selectedNumber = segments[randomIndex].number;
+                    currentLotteryNumber = selectedNumber;
+                    
+                    document.getElementById('resultArea').style.display = 'block';
+                    document.getElementById('lotteryNumber').innerHTML = `🎲 Your Lottery Number: ${selectedNumber} 🎲`;
+                    
+                    fetch('/player/spin-wheel', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ game_id: currentGameId })
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            document.getElementById('resultCard').innerHTML = `
+                                <div class="waiting">
+                                    <h3>✅ Spin Complete!</h3>
+                                    <p>Your lottery number: <strong style="font-size: 24px;">${selectedNumber}</strong></p>
+                                    <p>Players spun: ${data.spun_count}/${data.total_players}</p>
+                                    ${data.all_spun ? '<p class="winner">🎉 All players have spun! Admin will declare winner soon.</p>' : '<p>Waiting for other players to spin...</p>'}
+                                    <button class="btn" onclick="location.reload()">Refresh</button>
+                                </div>
+                            `;
+                            spinBtn.textContent = 'Spin Again';
+                            spinBtn.disabled = true;
+                        } else {
+                            alert('Error: ' + data.error);
+                            spinBtn.disabled = false;
+                            spinBtn.textContent = 'SPIN THE WHEEL';
+                        }
+                    });
+                } else {
+                    currentRotation += 36;
+                    wheelCanvas.style.transform = `rotate(${currentRotation}deg)`;
+                    spins--;
+                }
+            }, 50);
+        }
+        
+        function verifyNumber() {
+            const enteredNumber = document.getElementById('verifyNumber').value;
+            
+            if (!enteredNumber || enteredNumber.length !== 6 || isNaN(enteredNumber)) {
+                alert('Please enter a valid 6-digit number');
+                return;
+            }
+            
+            if (!currentGameId) {
+                alert('No game found');
+                return;
+            }
+            
+            // Show loading
+            const resultDiv = document.getElementById('verificationResult');
+            resultDiv.innerHTML = '<div class="alert-box alert-info">Verifying...</div>';
+            
+            fetch('/player/verify-number', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ 
+                    game_id: currentGameId, 
+                    entered_number: enteredNumber 
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.status === 'WINNER') {
+                    resultDiv.innerHTML = `
+                        <div class="winner">
+                            <div class="result-badge">🏆 ${data.status} 🏆</div>
+                            <p>${data.message}</p>
+                        </div>
+                    `;
+                } else if (data.status === 'GENUINE') {
+                    resultDiv.innerHTML = `
+                        <div class="genuine">
+                            <div class="result-badge">✅ ${data.status}</div>
+                            <p>${data.message}</p>
+                        </div>
+                    `;
+                } else if (data.status === 'FRAUDULENT') {
+                    resultDiv.innerHTML = `
+                        <div class="fraudulent">
+                            <div class="result-badge">⚠️ ${data.status}</div>
+                            <p>${data.message}</p>
+                            <p><strong>Your actual number is: ${data.actual_number}</strong></p>
+                            <p style="color: red; margin-top: 10px;">This incident has been recorded on the blockchain.</p>
+                        </div>
+                    `;
+                }
+            })
+            .catch(error => {
+                resultDiv.innerHTML = `<div class="fraudulent">Error: ${error.message}</div>`;
+                alert('Error verifying number: ' + error);
+            });
+        }
+        
+        function checkGameStatus() {
+            if (!currentGameId) {
+                alert('No active game');
+                return;
+            }
+            
+            fetch(`/player/game-status/${currentGameId}`)
+            .then(response => response.json())
+            .then(data => {
+                let message = `=== GAME STATUS ===\n\n`;
+                message += `Status: ${data.status.toUpperCase()}\n`;
+                message += `Players: ${data.participants.length}/${data.total_players}\n\n`;
+                message += `--- PARTICIPANTS ---\n`;
+                data.participants.forEach(player => {
+                    message += `${player.username}: ${player.lottery_number || 'Not spun'}\n`;
+                });
+                if (data.winning_number) {
+                    message += `\n🏆 WINNING NUMBER: ${data.winning_number}`;
+                } else {
+                    message += `\n⏳ Winner not declared yet`;
+                }
+                alert(message);
+            });
+        }
+        
+        function closeModal() {
+            document.getElementById('resultModal').style.display = 'none';
+        }
+        
+        // Initialize wheel
+        if (wheelCanvas) {
+            drawWheel();
+        }
+        
+        // Auto-refresh every 15 seconds to check for game updates
+        setInterval(() => { 
+            location.reload(); 
+        }, 15000);
+    </script>
+</body>
+</html>

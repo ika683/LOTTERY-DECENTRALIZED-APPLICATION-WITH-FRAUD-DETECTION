@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wallet Behavior Analysis</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+        }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .navbar h1 {
+            font-size: 1.5rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            padding: 5px 10px;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .container {
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        h2 {
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+        }
+        
+        .info-text {
+            margin-top: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #1976d2;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>Lottery System - Wallet Behavior Analysis</h1>
+        <div class="nav-links">
+            {% if session.role == 'admin' %}
+            <a href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+            {% else %}
+            <a href="{{ url_for('player_dashboard') }}">Dashboard</a>
+            {% endif %}
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+    
+    <div class="container">
+        <h2>Wallet Behavior Analysis</h2>
+        
+        <form method="POST">
+            <div class="form-group">
+                <label>Transaction Amount ($)</label>
+                <input type="number" name="amount" step="0.01" required placeholder="Enter amount">
+            </div>
+            
+            <div class="form-group">
+                <label>Customer Age</label>
+                <input type="number" name="age" required placeholder="Enter age">
+            </div>
+            
+            <div class="form-group">
+                <label>Transaction Hour (0-23)</label>
+                <input type="number" name="hour" min="0" max="23" required placeholder="Enter hour">
+            </div>
+            
+            <div class="form-group">
+                <label>Transaction Frequency (per day)</label>
+                <input type="number" name="frequency" value="1" placeholder="Enter frequency">
+            </div>
+            
+            <div class="form-group">
+                <label>Average Transaction Amount ($)</label>
+                <input type="number" name="avg_transaction" step="0.01" value="1000" placeholder="Enter average">
+            </div>
+            
+            <button type="submit">Analyze</button>
+        </form>
+        
+        <div class="info-text">
+            <strong>📊 Analysis Includes:</strong><br>
+            • Risk score calculation based on transaction patterns<br>
+            • Time-based risk assessment<br>
+            • Age-based risk factors<br>
+            • Transaction frequency analysis<br>
+            • Custom recommendations
+        </div>
+    </div>
+</body>
+</html>
